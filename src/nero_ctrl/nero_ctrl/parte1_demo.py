@@ -1,38 +1,5 @@
 #!/usr/bin/env python3
-"""
-parte1_demo.py — Tarea Nero, Parte 1
-=====================================
-Mueve el brazo Nero simulado en MuJoCo usando SOLO la arquitectura de ROS 2
-(no toca MuJoCo directamente). Recorre una lista de waypoints y, para cada uno,
-espera a que el brazo se detenga leyendo el feedback del simulador.
 
-Dos modos (parametro `mode`):
-
-  ik    (default)  Publica objetivos cartesianos [x, y, z, roll, pitch, yaw] en
-                   `input_obj_position`. El flujo completo es:
-                     parte1_demo -> main_node -> /obj_point -> ik_node
-                     -> ik/ik_result -> can_module -> control/move_j
-                     -> mujoco_bridge (simulador) -> feedback/joint_states ...
-  joint            Publica directamente objetivos articulares en `control/move_j`
-                   (incluye abrir/cerrar el gripper). Sirve para probar la
-                   comunicacion con el simulador sin pasar por la IK.
-
-Topicos:
-  Publica   input_obj_position  std_msgs/Float64MultiArray   (modo ik)
-            control/move_j      sensor_msgs/JointState       (modo joint)
-            parte1/target       visualization_msgs/Marker    (esfera del objetivo, para RViz)
-  Suscribe  feedback/joint_states  sensor_msgs/JointState    (para saber si el brazo se detuvo)
-            feedback/tcp_pose      geometry_msgs/PoseStamped (pose de link7 -> posicion pinch_site)
-            inverse_kinematics_ready std_msgs/Bool (latched) (modo ik: espera a que la IK este lista)
-
-NOTA: la zona de trabajo del brazo esta en x negativo (-x); todos los waypoints
-cartesianos estan en esa zona.
-
-Uso (con el simulador + main_node + can_module + ik_node corriendo):
-  ros2 run nero_ctrl parte1_demo
-  ros2 run nero_ctrl parte1_demo --ros-args -p mode:=joint
-  ros2 run nero_ctrl parte1_demo --ros-args -p loop:=false -p timeout:=15.0
-"""
 
 import math
 

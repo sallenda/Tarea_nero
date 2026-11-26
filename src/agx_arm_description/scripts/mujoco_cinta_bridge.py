@@ -1,35 +1,4 @@
 #!/usr/bin/env python3
-"""
-mujoco_cinta_bridge.py — Puente ROS2 <-> MuJoCo: brazo Nero + cinta + cubo (Tarea, Parte 2)
-==========================================================================================
-Extiende `MujocoBridge` (mujoco_viewer.py) SIN cambiar su interfaz: el brazo se sigue
-comandando con control/move_j (y move_p/l/c) y publica feedback/joint_states y
-feedback/tcp_pose igual que antes. Ademas:
-
-  * Compone la escena con MjSpec (igual que el notebook del grupo, "Codigo 1.ipynb"):
-      scene_nero_arm.xml  +  cinta.xml (adjuntada con prefijo "cinta_" en --cinta-pos/--cinta-yaw)
-      +  un cubo de 4 cm con freejoint (cuerpo "cubo") apoyado sobre la banda.
-  * Gravedad REAL para el cubo; el brazo usa gravcomp por cuerpo (body.gravcomp = 1),
-    que reproduce la compensacion de gravedad del brazo real (antes se anulaba la
-    gravedad de todo el mundo, lo que dejaria el cubo flotando).
-  * Mueve el cubo en linea recta a velocidad constante a lo largo de la banda. El
-    movimiento es cinematico (se impone la coordenada a lo largo de la cinta y la lateral,
-    con su velocidad), la altura la resuelve la fisica (apoyo sobre la banda). Si el cubo
-    deja de estar sobre la banda (lo levantan) o lo agarran los DOS dedos, la cinta deja
-    de imponerle el movimiento (preparado para la Parte 3).
-  * Al llegar al final de la banda el cubo vuelve al inicio (--no-loop lo desactiva).
-
-Topicos nuevos:
-  Publica   cube/pose         geometry_msgs/PoseStamped    pose del cubo en base_link (100 Hz)
-            cube/twist        geometry_msgs/TwistStamped   velocidad real del cubo (100 Hz, referencia)
-            scene/markers     visualization_msgs/MarkerArray  cinta + cubo para RViz (10 Hz)
-  Suscribe  conveyor/speed    std_msgs/Float64             cambia la velocidad de la cinta (m/s, >= 0)
-            cube/reset        std_msgs/Empty               devuelve el cubo al inicio de la banda
-
-Uso (lo invoca display_mujoco.launch.py con viewer_script:=.../mujoco_cinta_bridge.py):
-  python3 mujoco_cinta_bridge.py <ruta>/scene_nero_arm.xml [--cinta-pos -0.45 0 0]
-          [--cinta-yaw 1.5708] [--cube-speed 0.04] [--cube-dir -1] [--cube-start-delay 8]
-"""
 
 import math
 import os
